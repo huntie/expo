@@ -3,6 +3,7 @@ import * as React from 'react';
 import { createStandardNavigator } from 'standard-navigation';
 
 import { useClearGuardedRoutes } from '../../layouts/useClearGuardedRoutes';
+import { useDevReloadModalRoutes } from '../../link/devReload';
 import {
   INTERNAL_EXPO_ROUTER_GESTURE_ENABLED_OPTION_NAME,
   type InternalNavigationOptions,
@@ -105,6 +106,8 @@ function NativeStackNavigatorContent({
     () => mergeOptions(finalDescriptors, registry, computedState),
     [finalDescriptors, computedState, registry]
   );
+
+  useDevReloadModalRoutes(computedState.routes, mergedDescriptors);
 
   // Native can push a preloaded screen on its own (link preview commit), so it must not animate.
   // The screen gets its animation back when JS pushes it, which also keeps the pop animated.
