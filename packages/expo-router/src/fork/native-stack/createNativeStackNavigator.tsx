@@ -3,6 +3,7 @@ import * as React from 'react';
 import { createStandardNavigator } from 'standard-navigation';
 
 import { useClearGuardedRoutes } from '../../layouts/useClearGuardedRoutes';
+import { useDevReloadModalRoutes } from '../../link/devReload';
 import {
   INTERNAL_EXPO_ROUTER_GESTURE_ENABLED_OPTION_NAME,
   type InternalNavigationOptions,
@@ -14,6 +15,7 @@ import {
   type NativeStackNavigationOptions,
 } from '../../react-navigation/native-stack';
 import type { NativeStackNavigationConfig } from '../../react-navigation/native-stack/types';
+import { getModalRouteKeys } from '../../react-navigation/native-stack/utils/getModalRoutesKeys';
 import type { NavigatorContentProps } from '../../standard-navigation';
 import { CompositionContext, mergeOptions, useCompositionRegistry } from './composition-options';
 import { DescriptorsContext } from './descriptors-context';
@@ -105,6 +107,12 @@ function NativeStackNavigatorContent({
     () => mergeOptions(finalDescriptors, registry, computedState),
     [finalDescriptors, computedState, registry]
   );
+
+  const modalRouteKeys = React.useMemo(
+    () => getModalRouteKeys(computedState.routes, mergedDescriptors),
+    [computedState.routes, mergedDescriptors]
+  );
+  useDevReloadModalRoutes(modalRouteKeys);
 
   // Native can push a preloaded screen on its own (link preview commit), so it must not animate.
   // The screen gets its animation back when JS pushes it, which also keeps the pop animated.
